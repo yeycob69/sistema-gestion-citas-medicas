@@ -1,0 +1,77 @@
+<h3 class="mb-3">Reserva y Gestión de Citas Médicas</h3>
+
+<div *ngIf="error" class="alert alert-danger py-2">{{ error }}</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card p-3 shadow-sm">
+      <h5>Nueva Reserva de Cita</h5>
+      <input type="text" [(ngModel)]="nueva.paciente" class="form-control mb-2" placeholder="Nombre del paciente">
+      <input type="text" [(ngModel)]="nueva.medico" class="form-control mb-2" placeholder="Nombre del médico">
+
+      <select [(ngModel)]="especialidadIdSeleccionada" class="form-select mb-2">
+        <option *ngFor="let e of especialidades" [value]="e.id">{{ e.nombre }}</option>
+      </select>
+
+      <div class="row g-2 mb-2">
+        <div class="col-6">
+          <input type="date" [(ngModel)]="nueva.fecha" class="form-control">
+        </div>
+        <div class="col-6">
+          <input type="time" [(ngModel)]="nueva.hora" class="form-control">
+        </div>
+      </div>
+
+      <input type="text" [(ngModel)]="nueva.motivo" class="form-control mb-3" placeholder="Motivo de consulta">
+      <button (click)="registrar()" class="btn btn-warning w-100 fw-semibold">Reservar Cita</button>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card p-3 shadow-sm">
+      <h5>Citas Programadas</h5>
+      <div class="table-responsive">
+        <table class="table table-hover mt-2 mb-0 align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Paciente</th>
+              <th>Médico</th>
+              <th>Especialidad</th>
+              <th>Fecha / Hora</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of lista">
+              <td>
+                <strong>{{ c.paciente }}</strong><br>
+                <small class="text-muted">{{ c.motivo }}</small>
+              </td>
+              <td>{{ c.medico }}</td>
+              <td>{{ c.especialidad?.nombre }}</td>
+              <td>{{ c.fecha }} <br><small>{{ c.hora }}</small></td>
+              <td>
+                <span class="badge"
+                  [ngClass]="{
+                    'bg-primary': c.estado === 'PROGRAMADA',
+                    'bg-success': c.estado === 'ATENDIDA',
+                    'bg-secondary': c.estado === 'CANCELADA'
+                  }">
+                  {{ c.estado }}
+                </span>
+              </td>
+              <td>
+                <div class="btn-group btn-group-sm">
+                  <button (click)="actualizarEstado(c.id, 'ATENDIDA')" class="btn btn-outline-success" title="Marcar atendida">✓</button>
+                  <button (click)="actualizarEstado(c.id, 'CANCELADA')" class="btn btn-outline-secondary" title="Cancelar">✕</button>
+                  <button (click)="borrar(c.id)" class="btn btn-danger" title="Eliminar">🗑</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

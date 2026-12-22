@@ -1,0 +1,40 @@
+<h3 class="mb-3">Gestión de Especialidades Médicas</h3>
+
+<div *ngIf="error" class="alert alert-danger py-2">{{ error }}</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card p-3 shadow-sm">
+      <h5>Nueva Especialidad</h5>
+      <input type="text" [(ngModel)]="nueva.nombre" class="form-control mb-2" placeholder="Nombre (ej. Pediatría)">
+      <input type="text" [(ngModel)]="nueva.descripcion" class="form-control mb-3" placeholder="Descripción">
+      <button (click)="registrar()" class="btn btn-success w-100">Guardar</button>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card p-3 shadow-sm">
+      <h5>Lista de Especialidades</h5>
+      <table class="table table-hover mt-2 mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of lista">
+            <td>{{ e.id }}</td>
+            <td><strong>{{ e.nombre }}</strong></td>
+            <td>{{ e.descripcion }}</td>
+            <td>
+              <button (click)="borrar(e.id)" class="btn btn-danger btn-sm">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

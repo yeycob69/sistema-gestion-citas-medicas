@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -13,7 +15,15 @@ export class LoginComponent {
   password = '';
   mensajeError = '';
 
+  constructor(private authService: AuthService, private router: Router) {}
+
   ingresar(): void {
-    // Se conectara al servicio AuthService en el siguiente paso
+    this.mensajeError = '';
+    this.authService.login(this.username, this.password).subscribe({
+      next: () => this.router.navigate(['/']),
+      error: (err) => {
+        this.mensajeError = err.error?.mensaje || 'Usuario o contraseña incorrectos';
+      }
+    });
   }
 }
