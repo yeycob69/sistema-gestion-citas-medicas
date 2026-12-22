@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "Sistema de Gestion de Reservas de Citas Medicas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Login (Generar JWT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/auth/login",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "2. Renovar Token JWT",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer PEGA_AQUI_TU_TOKEN" }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/auth/refresh",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "auth", "refresh"]
+        }
+      }
+    },
+    {
+      "name": "3. Listar Usuarios",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/usuarios",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "usuarios"]
+        }
+      }
+    },
+    {
+      "name": "4. Listar Especialidades",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/especialidades",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "especialidades"]
+        }
+      }
+    },
+    {
+      "name": "5. Listar Citas Medicas",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/citas",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "citas"]
+        }
+      }
+    },
+    {
+      "name": "6. Registrar Nueva Cita Medica",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"paciente\": \"Ana Torres\",\n  \"medico\": \"Dr. Luis Quispe\",\n  \"fecha\": \"2026-12-28\",\n  \"hora\": \"10:00\",\n  \"motivo\": \"Consulta de control\",\n  \"especialidad\": { \"id\": 1 }\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/citas",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "citas"]
+        }
+      }
+    }
+  ]
+}
