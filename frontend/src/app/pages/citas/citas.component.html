@@ -1,28 +1,49 @@
 <h3 class="mb-3">Reserva y Gestión de Citas Médicas</h3>
 
 <div *ngIf="error" class="alert alert-danger py-2">{{ error }}</div>
+<div *ngIf="exito" class="alert alert-success py-2">{{ exito }}</div>
 
 <div class="row g-4">
   <div class="col-md-4">
     <div class="card p-3 shadow-sm">
-      <h5>Nueva Reserva de Cita</h5>
-      <input type="text" [(ngModel)]="nueva.paciente" class="form-control mb-2" placeholder="Nombre del paciente">
-      <input type="text" [(ngModel)]="nueva.medico" class="form-control mb-2" placeholder="Nombre del médico">
+      <h5 class="mb-3">Agendar Nueva Cita</h5>
 
-      <select [(ngModel)]="especialidadIdSeleccionada" class="form-select mb-2">
+      <label class="form-label small fw-semibold mb-1">Paciente</label>
+      <input type="text" [(ngModel)]="nueva.paciente" class="form-control mb-2" placeholder="Nombre completo del paciente">
+
+      <label class="form-label small fw-semibold mb-1">Especialidad</label>
+      <select
+        [(ngModel)]="especialidadIdSeleccionada"
+        (ngModelChange)="alCambiarEspecialidad()"
+        class="form-select mb-2">
         <option *ngFor="let e of especialidades" [value]="e.id">{{ e.nombre }}</option>
       </select>
 
+      <label class="form-label small fw-semibold mb-1">Doctor / Médico</label>
+      <select *ngIf="medicosDisponibles.length > 0" [(ngModel)]="nueva.medico" class="form-select mb-2">
+        <option *ngFor="let m of medicosDisponibles" [value]="m.nombre">{{ m.nombre }}</option>
+      </select>
+      <input
+        *ngIf="medicosDisponibles.length === 0"
+        type="text"
+        [(ngModel)]="nueva.medico"
+        class="form-control mb-2"
+        placeholder="Nombre del médico">
+
       <div class="row g-2 mb-2">
         <div class="col-6">
+          <label class="form-label small fw-semibold mb-1">Fecha</label>
           <input type="date" [(ngModel)]="nueva.fecha" class="form-control">
         </div>
         <div class="col-6">
+          <label class="form-label small fw-semibold mb-1">Hora</label>
           <input type="time" [(ngModel)]="nueva.hora" class="form-control">
         </div>
       </div>
 
-      <input type="text" [(ngModel)]="nueva.motivo" class="form-control mb-3" placeholder="Motivo de consulta">
+      <label class="form-label small fw-semibold mb-1">Motivo de consulta</label>
+      <input type="text" [(ngModel)]="nueva.motivo" class="form-control mb-3" placeholder="Ej. Control general">
+
       <button (click)="registrar()" class="btn btn-warning w-100 fw-semibold">Reservar Cita</button>
     </div>
   </div>
@@ -65,7 +86,7 @@
                 <div class="btn-group btn-group-sm">
                   <button (click)="actualizarEstado(c.id, 'ATENDIDA')" class="btn btn-outline-success" title="Marcar atendida">✓</button>
                   <button (click)="actualizarEstado(c.id, 'CANCELADA')" class="btn btn-outline-secondary" title="Cancelar">✕</button>
-                  <button (click)="borrar(c.id)" class="btn btn-danger" title="Eliminar">🗑</button>
+                  <button *ngIf="auth.esAdmin()" (click)="borrar(c.id)" class="btn btn-danger" title="Eliminar (solo Admin)">🗑</button>
                 </div>
               </td>
             </tr>

@@ -25,4 +25,30 @@ export class AuthService {
       })
     );
   }
+
+  estaAutenticado(): boolean {
+    return !!localStorage.getItem('token');
+  }
+
+  esAdmin(): boolean {
+    return (localStorage.getItem('rol') || '').toUpperCase() === 'ADMIN';
+  }
+
+  getUsername(): string | null {
+    return localStorage.getItem('username');
+  }
+
+  getRol(): string {
+    return (localStorage.getItem('rol') || '').toUpperCase();
+  }
+
+  getEtiquetaRol(): string {
+    return this.esAdmin() ? 'Administrador' : 'Recepcionista';
+  }
+
+  cerrarSesion(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('username');
+    localStorage.removeItem('rol');
+  }
 }

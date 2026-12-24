@@ -1,11 +1,11 @@
 {
   "info": {
-    "name": "Sistema de Gestion de Reservas de Citas Medicas",
+    "name": "Sistema de Gestion de Reservas de Citas Medicas (JWT + Roles)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "1. Login (Generar JWT)",
+      "name": "1. Login Administrador (Generar JWT)",
       "request": {
         "method": "POST",
         "header": [
@@ -25,25 +25,17 @@
       }
     },
     {
-      "name": "2. Renovar Token JWT",
+      "name": "2. Crear Nuevo Usuario (Solo ADMIN - Bearer JWT)",
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Authorization", "value": "Bearer PEGA_AQUI_TU_TOKEN" }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer PEGA_AQUI_TOKEN_ADMIN" }
         ],
-        "url": {
-          "raw": "http://localhost:8080/api/auth/refresh",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8080",
-          "path": ["api", "auth", "refresh"]
-        }
-      }
-    },
-    {
-      "name": "3. Listar Usuarios",
-      "request": {
-        "method": "GET",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"recepcion2\",\n  \"password\": \"123456\",\n  \"rol\": \"RECEPCION\"\n}"
+        },
         "url": {
           "raw": "http://localhost:8080/api/usuarios",
           "protocol": "http",
@@ -54,9 +46,28 @@
       }
     },
     {
-      "name": "4. Listar Especialidades",
+      "name": "3. Listar Usuarios (Solo ADMIN)",
       "request": {
         "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer PEGA_AQUI_TOKEN_ADMIN" }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/usuarios",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "usuarios"]
+        }
+      }
+    },
+    {
+      "name": "4. Listar Especialidades (ADMIN / RECEPCION)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer PEGA_AQUI_TOKEN" }
+        ],
         "url": {
           "raw": "http://localhost:8080/api/especialidades",
           "protocol": "http",
@@ -67,28 +78,32 @@
       }
     },
     {
-      "name": "5. Listar Citas Medicas",
+      "name": "5. Listar Medicos por Especialidad",
       "request": {
         "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer PEGA_AQUI_TOKEN" }
+        ],
         "url": {
-          "raw": "http://localhost:8080/api/citas",
+          "raw": "http://localhost:8080/api/medicos/especialidad/1",
           "protocol": "http",
           "host": ["localhost"],
           "port": "8080",
-          "path": ["api", "citas"]
+          "path": ["api", "medicos", "especialidad", "1"]
         }
       }
     },
     {
-      "name": "6. Registrar Nueva Cita Medica",
+      "name": "6. Registrar Nueva Cita Medica (ADMIN / RECEPCION)",
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer PEGA_AQUI_TOKEN" }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"paciente\": \"Ana Torres\",\n  \"medico\": \"Dr. Luis Quispe\",\n  \"fecha\": \"2026-12-28\",\n  \"hora\": \"10:00\",\n  \"motivo\": \"Consulta de control\",\n  \"especialidad\": { \"id\": 1 }\n}"
+          "raw": "{\n  \"paciente\": \"Ana Torres\",\n  \"medico\": \"Dra. Maria Lopez\",\n  \"fecha\": \"2026-12-28\",\n  \"hora\": \"10:00\",\n  \"motivo\": \"Consulta de control\",\n  \"especialidad\": { \"id\": 1 }\n}"
         },
         "url": {
           "raw": "http://localhost:8080/api/citas",

@@ -1,20 +1,21 @@
-<h3 class="mb-3">Gestión de Usuarios</h3>
+<h3 class="mb-3">Gestión de Usuarios (Solo Administrador)</h3>
 
 <div *ngIf="error" class="alert alert-danger py-2">{{ error }}</div>
+<div *ngIf="exito" class="alert alert-success py-2">{{ exito }}</div>
 
 <div class="card p-3 mb-4 shadow-sm">
-  <h5>Registrar Usuario</h5>
+  <h5>Registrar Nuevo Usuario</h5>
   <div class="row g-2">
     <div class="col-md-4">
       <input type="text" [(ngModel)]="nuevo.username" class="form-control" placeholder="Nombre de usuario">
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <input type="password" [(ngModel)]="nuevo.password" class="form-control" placeholder="Contraseña">
     </div>
-    <div class="col-md-2">
+    <div class="col-md-3">
       <select [(ngModel)]="nuevo.rol" class="form-select">
-        <option value="USER">USER</option>
-        <option value="ADMIN">ADMIN</option>
+        <option value="RECEPCION">Recepcionista</option>
+        <option value="ADMIN">Administrador</option>
       </select>
     </div>
     <div class="col-md-2">
@@ -23,13 +24,22 @@
   </div>
 </div>
 
-<h5>Usuarios del Sistema</h5>
+<h5>Usuarios Registrados en Base de Datos</h5>
 <ul class="list-group shadow-sm">
   <li *ngFor="let u of lista" class="list-group-item d-flex justify-content-between align-items-center">
     <div>
       <strong>{{ u.username }}</strong>
-      <span class="badge bg-secondary ms-2">{{ u.rol }}</span>
+      <span class="badge ms-2" [ngClass]="u.rol === 'ADMIN' ? 'bg-dark' : 'bg-info text-dark'">
+        {{ etiquetaRol(u.rol) }}
+      </span>
     </div>
-    <button (click)="borrar(u.id)" class="btn btn-danger btn-sm">Eliminar</button>
+    <div>
+      <span *ngIf="esProtegido(u)" class="badge bg-secondary">
+        <i class="bi bi-lock-fill me-1"></i>Protegido
+      </span>
+      <button *ngIf="!esProtegido(u)" (click)="borrar(u)" class="btn btn-danger btn-sm">
+        Eliminar
+      </button>
+    </div>
   </li>
 </ul>

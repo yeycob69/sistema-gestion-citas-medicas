@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, Router } from '@angular/router';
+import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -11,16 +12,10 @@ import { RouterOutlet, RouterLink, Router } from '@angular/router';
 export class AppComponent {
   title = 'Sistema de Citas Médicas';
 
-  constructor(private router: Router) {}
-
-  get usuarioActual(): string | null {
-    return localStorage.getItem('username');
-  }
+  constructor(public auth: AuthService, private router: Router) {}
 
   cerrarSesion(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('username');
-    localStorage.removeItem('rol');
+    this.auth.cerrarSesion();
     this.router.navigate(['/login']);
   }
 }

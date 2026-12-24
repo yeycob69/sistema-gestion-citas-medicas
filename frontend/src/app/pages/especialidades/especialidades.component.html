@@ -1,27 +1,45 @@
-<h3 class="mb-3">Gestión de Especialidades Médicas</h3>
+<h3 class="mb-3">
+  {{ auth.esAdmin() ? 'Gestión de Especialidades y Médicos (Administrador)' : 'Catálogo de Especialidades y Médicos Disponibles' }}
+</h3>
+
+<div *ngIf="!auth.esAdmin()" class="alert alert-info py-2 small">
+  <i class="bi bi-info-circle me-1"></i>
+  Vista de solo consulta para Recepcionista. Solo el Administrador puede agregar o eliminar especialidades y médicos.
+</div>
 
 <div *ngIf="error" class="alert alert-danger py-2">{{ error }}</div>
+<div *ngIf="exito" class="alert alert-success py-2">{{ exito }}</div>
 
 <div class="row g-4">
-  <div class="col-md-4">
-    <div class="card p-3 shadow-sm">
+  <div *ngIf="auth.esAdmin()" class="col-md-4">
+    <div class="card p-3 shadow-sm mb-3">
       <h5>Nueva Especialidad</h5>
-      <input type="text" [(ngModel)]="nueva.nombre" class="form-control mb-2" placeholder="Nombre (ej. Pediatría)">
+      <input type="text" [(ngModel)]="nueva.nombre" class="form-control mb-2" placeholder="Nombre (ej. Dermatología)">
       <input type="text" [(ngModel)]="nueva.descripcion" class="form-control mb-3" placeholder="Descripción">
-      <button (click)="registrar()" class="btn btn-success w-100">Guardar</button>
+      <button (click)="registrar()" class="btn btn-success w-100">Guardar Especialidad</button>
+    </div>
+
+    <div class="card p-3 shadow-sm">
+      <h5>Asignar Nuevo Médico</h5>
+      <input type="text" [(ngModel)]="nuevoMedicoNombre" class="form-control mb-2" placeholder="Ej. Dra. Rosa Huamán">
+      <select [(ngModel)]="nuevoMedicoEspecialidadId" class="form-select mb-3">
+        <option *ngFor="let e of lista" [value]="e.id">{{ e.nombre }}</option>
+      </select>
+      <button (click)="registrarMedico()" class="btn btn-dark w-100">Agregar Médico</button>
     </div>
   </div>
 
-  <div class="col-md-8">
+  <div [ngClass]="auth.esAdmin() ? 'col-md-8' : 'col-12'">
     <div class="card p-3 shadow-sm">
-      <h5>Lista de Especialidades</h5>
-      <table class="table table-hover mt-2 mb-0">
+      <h5>Lista de Especialidades y Doctores</h5>
+      <table class="table table-hover mt-2 mb-0 align-middle">
         <thead class="table-dark">
           <tr>
             <th>ID</th>
-            <th>Nombre</th>
+            <th>Especialidad</th>
             <th>Descripción</th>
-            <th>Acciones</th>
+            <th>Doctores Asignados</th>
+            <th *ngIf="auth.esAdmin()">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -30,6 +48,12 @@
             <td><strong>{{ e.nombre }}</strong></td>
             <td>{{ e.descripcion }}</td>
             <td>
+              <span *ngFor="let m of medicosDeEspecialidad(e.id)" class="badge bg-light text-dark border me-1 mb-1">
+                {{ m.nombre }}
+              </span>
+              <span *ngIf="medicosDeEspecialidad(e.id).length === 0" class="text-muted small">Sin médicos</span>
+            </td>
+            <td *ngIf="auth.esAdmin()">
               <button (click)="borrar(e.id)" class="btn btn-danger btn-sm">Eliminar</button>
             </td>
           </tr>
