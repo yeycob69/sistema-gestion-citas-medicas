@@ -6,54 +6,47 @@ Proyecto del curso **Desarrollo de Software I** — Escuela Profesional de Ingen
 
 ```text
 sistema-gestion-citas-medicas/
-├── backend/    # API REST con Spring Boot, JPA/Hibernate, MySQL, CORS y JWT
-└── frontend/   # Aplicación web SPA con Angular (Standalone + Lazy Loading) y Bootstrap 5
+├── backend/    # API REST con Spring Boot, JPA/Hibernate, MariaDB/MySQL, CORS y JWT con Roles
+├── frontend/   # Aplicación web SPA con Angular 17 (Standalone, Lazy Loading, Guards e Interceptor JWT)
+└── postman/    # Colección de pruebas REST y autenticación Bearer JWT
 ```
 
-## Funcionalidades Principales
+## Control de Acceso por Roles (JWT + Spring Security + Angular Guards)
+- **Inicio de sesión obligatorio:** Ningún módulo es accesible sin autenticarse primero en `/login`.
+- **Administrador (`ADMIN`):**
+  - Acceso completo a **Usuarios**, **Especialidades y Médicos** y **Citas Médicas**.
+  - Único rol autorizado para crear/eliminar usuarios, agregar/eliminar especialidades, asignar médicos y eliminar citas definitivamente.
+  - La cuenta principal `admin` y la sesión activa están protegidas contra eliminación.
+- **Recepcionista (`RECEPCION`):**
+  - **Sin acceso** al módulo de Usuarios (oculto en la interfaz, bloqueado por `adminGuard` y rechazado con `403 Forbidden` en el backend).
+  - Consulta de **Especialidades y Médicos** en modo solo lectura.
+  - Agenda **Citas Médicas** seleccionando especialidad y médico disponible, y actualiza estados (`PROGRAMADA`, `ATENDIDA`, `CANCELADA`).
 
-### Backend (`backend/`)
-- **Base de datos MySQL (`bd_citas_medicas`)** creada automáticamente al iniciar.
-- **Entidades JPA:** `Usuario`, `Especialidad` y `CitaMedica` (relación ManyToOne con especialidad).
-- **Seguridad con JWT:** Inicio de sesión (`/api/auth/login`), renovación de token (`/api/auth/refresh`) y filtro `JwtFilter`.
-- **CORS habilitado:** Permite peticiones desde Angular (`http://localhost:4200`).
-- **Estandarización de excepciones:** `GlobalExceptionHandler` devuelve respuestas JSON claras ante errores 400, 404 y 500.
-- **Datos iniciales automáticos:** Crea el usuario administrador (`admin` / `123456`), especialidades y citas de ejemplo si la base de datos está vacía.
-
-### Endpoints REST (`http://localhost:8080`)
-| Módulo | Método | Ruta | Descripción |
+## Endpoints REST (`http://localhost:8080`)
+| Módulo | Método | Ruta | Permiso |
 |---|---|---|---|
-| Autenticación | `POST` | `/api/auth/login` | Inicia sesión y devuelve el token JWT |
-| Autenticación | `POST` | `/api/auth/refresh` | Renueva un token JWT |
-| Usuarios | `GET / POST / PUT / DELETE` | `/api/usuarios` | Gestión de usuarios del sistema |
-| Especialidades | `GET / POST / PUT / DELETE` | `/api/especialidades` | Gestión de especialidades médicas |
-| Citas Médicas | `GET / POST / DELETE` | `/api/citas` | Registro y listado de reservas de citas |
-| Citas Médicas | `PATCH` | `/api/citas/{id}/estado` | Cambia el estado (`PROGRAMADA`, `ATENDIDA`, `CANCELADA`) |
-
-### Frontend (`frontend/`)
-- **Angular Standalone + Lazy Loading** (`loadComponent` en `app.routes.ts`).
-- **Bootstrap 5 y Bootstrap Icons** configurados en `angular.json`.
-- **Módulos:** Inicio (panel principal), Login (JWT), Usuarios, Especialidades y Citas Médicas.
+| Autenticación | `POST` | `/api/auth/login` | Público (genera JWT) |
+| Autenticación | `POST` | `/api/auth/refresh` | Token Bearer |
+| Usuarios | `GET / POST / PUT / DELETE` | `/api/usuarios` | Solo `ADMIN` |
+| Especialidades | `GET` | `/api/especialidades` | `ADMIN` y `RECEPCION` |
+| Especialidades | `POST / PUT / DELETE` | `/api/especialidades` | Solo `ADMIN` |
+| Médicos | `GET` | `/api/medicos/especialidad/{id}` | `ADMIN` y `RECEPCION` |
+| Médicos | `POST / DELETE` | `/api/medicos` | Solo `ADMIN` |
+| Citas Médicas | `GET / POST / PATCH` | `/api/citas` | `ADMIN` y `RECEPCION` |
+| Citas Médicas | `DELETE` | `/api/citas/{id}` | Solo `ADMIN` |
 
 ## Cómo ejecutar el proyecto
 
-### 1. Ejecutar el Backend (Spring Boot)
-Asegúrate de tener MySQL encendido y ejecuta en la carpeta `backend`:
+### 1. Backend (Spring Boot)
 ```bash
 cd backend
 ./mvnw spring-boot:run
 ```
-También puedes abrir la carpeta `backend` directamente desde **Spring Tools for Eclipse**.
 
-### 2. Ejecutar el Frontend (Angular)
-En otra terminal, dentro de la carpeta `frontend`:
+### 2. Frontend (Angular)
 ```bash
 cd frontend
 npm install
 npm start
 ```
-Luego abre en tu navegador: `http://localhost:4200`
-
-### Credenciales de prueba
-- **Usuario:** `admin`
-- **Contraseña:** `123456`
+Abrir en el navegador: `http://localhost:4200`
