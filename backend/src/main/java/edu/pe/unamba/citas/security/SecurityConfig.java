@@ -42,19 +42,34 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
-                        // Rutas habilitadas para el consumo desde Angular (Guia Desarrollo Frontend)
-                        .requestMatchers("/api/usuarios/**", "/api/especialidades/**", "/api/citas/**").permitAll()
+                        // Solo el administrador puede ver, crear, editar o eliminar usuarios
+                        .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
+                        // Especialidades y medicos: lectura para ADMIN y RECEPCION; escritura solo ADMIN
+                        .requestMatchers(HttpMethod.GET, "/api/especialidades/**", "/api/medicos/**")
+                        .hasAnyRole("ADMIN", "RECEPCION", "USER")
+                        .requestMatchers("/api/especialidades/**", "/api/medicos/**").hasRole("ADMIN")
+                        // Citas medicas: recepcionista y admin pueden agendar y actualizar estado; solo admin elimina
+                        .requestMatchers(HttpMethod.DELETE, "/api/citas/**").hasRole("ADMIN")
+                        .requestMatchers("/api/citas/**").hasAnyRole("ADMIN", "RECEPCION", "USER")
                         .anyRequest().authenticated()
                 )
-                .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.setContentType("application/json");
-                    response.setCharacterEncoding("UTF-8");
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json");
+                            response.setCharacterEncoding("UTF-8");
 
-                    String errorJwt = (String) request.getAttribute("error_jwt");
-                    String mensaje = errorJwt != null ? errorJwt : "UNAUTHORIZED";
-                    response.getWriter().write("{\"error\": \"" + mensaje + "\"}");
-                }))
+                            String errorJwt = (String) request.getAttribute("error_jwt");
+                            String mensaje = errorJwt != null ? errorJwt : "Debe iniciar sesion para acceder a este recurso";
+                            response.getWriter().write("{\"status\": 401, \"error\": \"No autorizado\", \"mensaje\": \"" + mensaje + "\"}");
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json");
+                            response.setCharacterEncoding("UTF-8");
+                            response.getWriter().write("{\"status\": 403, \"error\": \"Acceso denegado\", \"mensaje\": \"No tiene permisos suficientes para realizar esta accion\"}");
+                        })
+                )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

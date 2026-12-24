@@ -33,15 +33,19 @@ public class UsuarioService {
         if (usuario.getUsername() == null || usuario.getUsername().isBlank()) {
             throw new BadRequestException("El nombre de usuario es obligatorio");
         }
-        if (usuarioRepository.existsByUsername(usuario.getUsername())) {
-            throw new BadRequestException("El usuario '" + usuario.getUsername() + "' ya existe");
+        String cleanUsername = usuario.getUsername().trim();
+        if (usuarioRepository.existsByUsername(cleanUsername)) {
+            throw new BadRequestException("El usuario '" + cleanUsername + "' ya existe");
         }
         if (usuario.getPassword() == null || usuario.getPassword().isBlank()) {
             throw new BadRequestException("La contrasena es obligatoria");
         }
         if (usuario.getRol() == null || usuario.getRol().isBlank()) {
-            usuario.setRol("USER");
+            usuario.setRol("RECEPCION");
+        } else {
+            usuario.setRol(usuario.getRol().trim().toUpperCase());
         }
+        usuario.setUsername(cleanUsername);
         usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
         return usuarioRepository.save(usuario);
     }
@@ -49,10 +53,10 @@ public class UsuarioService {
     public Usuario actualizar(Long id, Usuario datos) {
         Usuario existente = obtenerPorId(id);
         if (datos.getUsername() != null && !datos.getUsername().isBlank()) {
-            existente.setUsername(datos.getUsername());
+            existente.setUsername(datos.getUsername().trim());
         }
         if (datos.getRol() != null && !datos.getRol().isBlank()) {
-            existente.setRol(datos.getRol());
+            existente.setRol(datos.getRol().trim().toUpperCase());
         }
         if (datos.getPassword() != null && !datos.getPassword().isBlank()) {
             existente.setPassword(passwordEncoder.encode(datos.getPassword()));
@@ -60,8 +64,14 @@ public class UsuarioService {
         return usuarioRepository.save(existente);
     }
 
-    public void eliminar(Long id) {
+    public void eliminar(Long id, String usernameActual) {
         Usuario existente = obtenerPorId(id);
+        if ("admin".equalsIgnoreCase(existente.getUsername())) {
+            throw new BadRequestException("No se puede eliminar al usuario administrador principal");
+        }
+        if (usernameActual != null && existente.getUsername().equalsIgnoreCase(usernameActual)) {
+            throw new BadRequestException("No puede eliminar su propia cuenta con sesion activa");
+        }
         usuarioRepository.delete(existente);
     }
 }
